@@ -1,0 +1,136 @@
+# Weekly Update Workflow — Option 1 (Manual Refresh)
+
+> **Goal:** Keep the published dashboard in sync with your team's Excel file, with no process change for the engineer who edits Excel.
+
+> **Effort per update:** ~5 minutes. Recommended cadence: once a week (e.g. every Monday morning before the project meeting).
+
+---
+
+## 🏗️ One-time setup (do this once, then never again)
+
+You only do these steps the **very first time**. After that, every weekly update just repeats the **"Weekly refresh"** section below.
+
+### 1. Create the master Google Sheet
+1. Upload the current `Aging_Pipeline_Integrated_rev05.xlsx` to **Google Drive**.
+2. Right-click it → **Open with → Google Sheets**.
+3. Once it opens in Sheets, **File → Save as Google Sheets**. This creates a native Google Sheet copy.
+4. **Rename** it to something memorable: `Aging Pipeline — Live Data (DO NOT DELETE)`.
+5. **Move it to a stable folder** in Drive that won't get reorganized (e.g. `GCME / Projects / Aging Pipeline / Dashboard /`).
+
+### 2. Delete tabs you don't need
+The dashboard only reads the 5 LOOKER_* tabs. Right-click each non-LOOKER tab and delete it (keeps the file small and obvious). Keep these 5 tabs:
+- `LOOKER_KPI_Summary`
+- `LOOKER_Group_Progress`
+- `LOOKER_Pipeline_Detail`
+- `LOOKER_SCurve`
+- `LOOKER_Location`
+
+> 💡 **Tip:** Your engineer's Excel file keeps **all** its tabs untouched. The Google Sheet is just a slim publishing layer.
+
+### 3. Publish each LOOKER tab as CSV
+For each of the 5 tabs:
+1. **File → Share → Publish to the web**
+2. Top-left dropdown → change *Entire document* → pick the specific tab (e.g. `LOOKER_KPI_Summary`)
+3. Right dropdown → change *Web page* → **Comma-separated values (.csv)**
+4. Check ☑️ **Automatically republish when changes are made**
+5. Click **Publish** → confirm
+6. **Copy the URL.** Paste it temporarily into a notepad.
+
+You end up with 5 URLs that look like:
+```
+https://docs.google.com/spreadsheets/d/e/2PACX-abc.../pub?gid=12345&single=true&output=csv
+```
+
+### 4. Wire them into the dashboard once
+1. On github.com, navigate to your `config.js` file.
+2. Click the **pencil icon** (Edit).
+3. Set `enabled: true` and paste each URL into the matching slot:
+   ```javascript
+   window.LIVE_CONFIG = {
+     enabled: true,
+     urls: {
+       kpi:       "https://docs.google.com/.../pub?gid=...&output=csv",
+       groups:    "https://docs.google.com/.../pub?gid=...&output=csv",
+       pipelines: "https://docs.google.com/.../pub?gid=...&output=csv",
+       sCurve:    "https://docs.google.com/.../pub?gid=...&output=csv",
+       location:  "https://docs.google.com/.../pub?gid=...&output=csv",
+     },
+   };
+   ```
+4. Scroll down → **Commit changes**.
+5. Wait 30 seconds, then reload the dashboard URL. You should see the same numbers as before, but now they're being read live from the Google Sheet.
+
+**Done. Setup complete forever.** ✅
+
+---
+
+## 🔄 Weekly refresh (the recurring 5-minute task)
+
+Every week (or whenever the engineer publishes new figures), do this:
+
+### Step 1 — Receive the updated Excel file
+Your engineer sends you `Aging_Pipeline_Integrated_revXX.xlsx` (or however they share it — email, SharePoint, Teams).
+
+### Step 2 — Open both files side by side
+1. Open the **new Excel file** in Excel or in Google Drive Preview.
+2. Open the **master Google Sheet** (`Aging Pipeline — Live Data`) in a browser tab.
+
+### Step 3 — Copy each LOOKER_* tab over
+
+For **each** of the 5 LOOKER tabs (`KPI_Summary`, `Group_Progress`, `Pipeline_Detail`, `SCurve`, `Location`):
+
+1. In the **Excel** file: go to the tab → click the corner cell (top-left of headers, usually cell `A1`) → press **Ctrl+A** (or Cmd+A on Mac) to select everything → **Ctrl+C** to copy.
+2. In the **Google Sheet**: click the matching tab → click cell `A1` → press **Ctrl+Shift+V** (paste values only — keeps the published CSV's format clean).
+3. **Before pasting**: if the new data has fewer rows than what's currently in the Google Sheet, first **select all rows** (Ctrl+A) and **press Delete** to clear stale rows. Then paste from A1.
+
+> ⚠️ **Important:** Keep the **header row** identical to before. The dashboard reads columns by name (`Overall_Plan_%`, `Pct_Actual_%`, etc.). If a header gets renamed in Excel, the matching value won't load.
+
+### Step 4 — Update the report date
+On the `LOOKER_KPI_Summary` tab, change cell `A3` (Report_Date) to the new date if your engineer hasn't already.
+
+### Step 5 — Verify in dashboard
+1. Wait ~5 minutes (Google's published-CSV cache refresh window).
+2. Open the dashboard URL.
+3. Hard-reload: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac).
+4. Check the report date in the top-right header — should show the new date.
+5. Spot-check 1–2 numbers against the Excel to confirm they match.
+
+**Done. Total time: ~5 minutes.** ✅
+
+---
+
+## 🚨 Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| Numbers didn't update after 5 min | Hard-reload (Ctrl+Shift+R). Google's CSV cache is ~5 min — sometimes a bit longer. |
+| Dashboard shows old date | Did you update `Report_Date` in `LOOKER_KPI_Summary` cell A3? |
+| Charts look broken / blank after paste | A header row was renamed or rows got misaligned. Compare header row to a previous week's version. |
+| One chart broken but others fine | That specific tab has a bad header. Open browser console (F12) → look for `[live]` log lines. |
+| All charts show 14 Jan 2026 again | Loader fell back to bundled data. Check `config.js` `enabled: true`, and that all 5 URLs are valid. |
+| Pasted data shows formulas instead of values | You used regular Paste. Use **Ctrl+Shift+V** for *Paste values only*. |
+| Master Google Sheet got deleted | Repeat the one-time setup. The CSV URLs will change → update `config.js` in GitHub. |
+
+---
+
+## 📌 Best practices
+
+1. **Never rename column headers.** The dashboard uses them as field IDs.
+2. **Keep one master Google Sheet** — don't create a new one each week.
+3. **Add a "Last Updated" cell** to the KPI tab so you know at a glance when the data is from.
+4. **Lock the Google Sheet** to only specific editors (Share → Restricted) — prevents accidental edits.
+5. **Add reviewers** — share view-only access with C-Level so they can spot-check the Google Sheet too.
+6. **Track changes in the Excel file** with rev numbers (`rev05`, `rev06`, …) so you know which version produced which dashboard snapshot.
+7. **Keep one previous week's CSV export as backup** — if a paste goes wrong, you can re-paste from the backup.
+
+---
+
+## 🆙 Upgrading later
+
+When manual weekly pasting becomes a chore, upgrade to **Option 3** (Google Apps Script auto-sync from Excel-on-OneDrive). I can write that script — about 30 minutes of one-time setup, then everything is fully automatic.
+
+Just ask: *"Set up Option 3 for me."*
+
+---
+
+*Prepared for GCME · Aging Pipeline Phase 2 Dashboard project · May 2026.*

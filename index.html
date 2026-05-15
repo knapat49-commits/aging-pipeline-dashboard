@@ -1,0 +1,21 @@
+/* config.js — Live-data configuration
+ *
+ * To enable auto-updating from Google Sheets:
+ *   1. Set enabled: true below
+ *   2. Replace each "PASTE_..." with the published CSV URL of that tab
+ *      (File → Share → Publish to the web → tab → CSV → Publish)
+ *   3. Save & commit. The site will refetch on every page load.
+ *
+ * Leaving enabled: false makes the site read the bundled data.js (offline-safe).
+ */
+window.LIVE_CONFIG = {
+  enabled: false,
+
+  urls: {
+    kpi:       "PASTE_LOOKER_KPI_Summary_CSV_URL",
+    groups:    "PASTE_LOOKER_Group_Progress_CSV_URL",
+    pipelines: "PASTE_LOOKER_Pipeline_Detail_CSV_URL",
+    sCurve:    "PASTE_LOOKER_SCurve_CSV_URL",
+    location:  "PASTE_LOOKER_Location_CSV_URL",
+  },
+};

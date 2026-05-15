@@ -1,0 +1,300 @@
+/* Page 4 — Looker Studio (Google Data Studio) build manual */
+
+function PageManual() {
+  return (
+    <div className="canvas">
+      <div className="manual">
+        <h1>Build Manual — Recreating this Dashboard in Looker Studio</h1>
+        <div className="lede">
+          Step-by-step instructions to reproduce every chart you see in this prototype inside Google Looker Studio (formerly Google Data Studio), using the <b>LOOKER_*</b> sheets already prepared in <code>Aging_Pipeline_Integrated_rev05.xlsx</code>.
+        </div>
+
+        <div className="callout">
+          <b>Before you start:</b> upload <code>Aging_Pipeline_Integrated_rev05.xlsx</code> to Google Drive and convert it to a Google Sheet, OR copy the five <code>LOOKER_*</code> tabs into a new Google Sheet. Each LOOKER_* tab is one data source.
+        </div>
+
+        <h2>1 · Prepare the data sources</h2>
+        <p>
+          You'll create <b>five data sources</b> in Looker Studio, one per LOOKER tab. The first row contains report metadata — when configuring each source, point the data range to the data row (row&nbsp;3 onward) or include row&nbsp;1 as headers and exclude row&nbsp;2 (the note row).
+        </p>
+        <table className="tableish">
+          <thead>
+            <tr>
+              <th style={{width:"30%"}}>Sheet → Data source name</th>
+              <th>Use it for</th>
+              <th style={{width:"22%"}}>Key fields</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td className="mono">LOOKER_KPI_Summary</td><td>Top scorecards (Plan %, Actual %, Variance, Status, group counts)</td><td className="mono">Overall_Plan_%, Overall_Actual_%, Overall_Variance_%, Groups_Ahead…</td></tr>
+            <tr><td className="mono">LOOKER_Group_Progress</td><td>Group bar chart, Gantt, group summary table</td><td className="mono">Group, Start_Date, Finish_Date, Pct_Plan_%, Pct_Actual_%, Status</td></tr>
+            <tr><td className="mono">LOOKER_Pipeline_Detail</td><td>Pipeline-level table, phase status cells</td><td className="mono">Tag, Permit_Verify, Drawing, Shoring_Calc, Construction, Reinstatement, Report, Status</td></tr>
+            <tr><td className="mono">LOOKER_SCurve</td><td>S-curve time series, weekly progress table</td><td className="mono">Week, Plan_Cumulative_%, Actual_Cumulative_%</td></tr>
+            <tr><td className="mono">LOOKER_Location</td><td>Thailand bubble map, regional bars</td><td className="mono">Latitude, Longitude, Pct_Actual_%, Status, Area</td></tr>
+          </tbody>
+        </table>
+
+        <div className="step">
+          <div className="n">1</div>
+          <div className="body">
+            <p><b>Open Looker Studio</b> at <code>lookerstudio.google.com</code> and click <code>+ Create → Report</code>.</p>
+          </div>
+        </div>
+        <div className="step">
+          <div className="n">2</div>
+          <div className="body">
+            <p><b>Add the first data source.</b> Click <code>Add data</code> → <code>Google Sheets</code> → pick your sheet → tab <code>LOOKER_KPI_Summary</code> → enable <code>Use first row as headers</code>.</p>
+            <small>Repeat for each of the five LOOKER_ tabs. You'll add the others as needed.</small>
+          </div>
+        </div>
+        <div className="step">
+          <div className="n">3</div>
+          <div className="body">
+            <p><b>Set up a Latitude/Longitude field</b> for the map. Open <code>LOOKER_Location</code> source → edit fields → create a calculated field <code>LatLng</code> with formula <code>CONCAT(Latitude, ",", Longitude)</code> → set its <b>Type</b> to <code>Latitude, Longitude</code>.</p>
+          </div>
+        </div>
+        <div className="step">
+          <div className="n">4</div>
+          <div className="body">
+            <p><b>Cast dates.</b> In LOOKER_Group_Progress, change <code>Start_Date</code> and <code>Finish_Date</code> to type <code>Date (YYYYMMDD)</code> so the Gantt chart understands them.</p>
+          </div>
+        </div>
+
+        <h2>2 · Page setup & theme</h2>
+        <div className="step">
+          <div className="n">5</div>
+          <div className="body">
+            <p><b>Theme.</b> <code>Theme &amp; layout → Customize</code> → set:</p>
+            <ul>
+              <li>Report background: <code>#F4F5F7</code></li>
+              <li>Component background: <code>#FFFFFF</code> · border: <code>#E3E6EB</code>, 1px, radius 6</li>
+              <li>Accent colors: <code>#0E2E5C</code> (primary), <code>#E87722</code> (accent)</li>
+              <li>Font: <code>IBM Plex Sans</code> (or Roboto if PSI restricted)</li>
+            </ul>
+            <p><b>Page size:</b> set to <code>Custom — 1280 × 900</code> px.</p>
+          </div>
+        </div>
+        <div className="step">
+          <div className="n">6</div>
+          <div className="body">
+            <p><b>Create 3 report pages</b> from the <code>Page → Manage pages</code> menu: <i>Executive Overview</i>, <i>Groups &amp; Pipelines</i>, <i>Schedule</i>. The Looker page navigator becomes the tab bar you see in this prototype.</p>
+          </div>
+        </div>
+        <div className="step">
+          <div className="n">7</div>
+          <div className="body">
+            <p><b>Header band.</b> Insert a navy rectangle (full-width, 56px tall, <code>#0E2E5C</code>) and a 3-px orange (<code>#E87722</code>) rectangle underneath as the brand accent. Add a Text element with the project title and report date.</p>
+          </div>
+        </div>
+
+        <h2>3 · Build Page 1 — Executive Overview</h2>
+
+        <h3>3.1 Top KPI scorecards (×4)</h3>
+        <div className="step">
+          <div className="n">8</div>
+          <div className="body">
+            <p><b>Insert → Scorecard</b>. Data source <code>LOOKER_KPI_Summary</code>. Repeat with the metrics below.</p>
+            <table className="tableish">
+              <thead><tr><th>Scorecard</th><th>Metric</th><th>Label override</th></tr></thead>
+              <tbody>
+                <tr><td>Overall Plan</td><td className="mono">Overall_Plan_%</td><td>OVERALL PLAN</td></tr>
+                <tr><td>Overall Actual</td><td className="mono">Overall_Actual_%</td><td>OVERALL ACTUAL</td></tr>
+                <tr><td>Variance</td><td className="mono">Overall_Variance_%</td><td>SCHEDULE VARIANCE</td></tr>
+                <tr><td>Status</td><td className="mono">Overall_Status</td><td>PROJECT STATUS</td></tr>
+              </tbody>
+            </table>
+            <small>Use the "Compact numbers" toggle and set <code>Decimal precision = 2</code>. Add a 3px left-edge rectangle in the accent color for the side bar look.</small>
+          </div>
+        </div>
+
+        <h3>3.2 S-Curve (line chart)</h3>
+        <div className="step">
+          <div className="n">9</div>
+          <div className="body">
+            <p><b>Insert → Time series → Smoothed line</b>. Data <code>LOOKER_SCurve</code>.</p>
+            <ul>
+              <li>Dimension: <code>Week</code></li>
+              <li>Metric 1: <code>Plan_Cumulative_%</code> — color <code>#0E2E5C</code>, dashed</li>
+              <li>Metric 2: <code>Actual_Cumulative_%</code> — color <code>#E87722</code>, solid, with area fill 20% opacity</li>
+              <li>Y-axis: 0–100, suffix <code>%</code></li>
+              <li>Add reference line: <code>Week = 25</code>, label <i>Today</i></li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>3.3 Group bar chart (Plan vs Actual)</h3>
+        <div className="step">
+          <div className="n">10</div>
+          <div className="body">
+            <p><b>Insert → Column chart</b>. Data <code>LOOKER_Group_Progress</code>.</p>
+            <ul>
+              <li>Dimension: <code>Group</code></li>
+              <li>Breakdown dimension: none</li>
+              <li>Metric 1: <code>Pct_Plan_%</code> → bar color <code>#CFD9EA</code></li>
+              <li>Metric 2: <code>Pct_Actual_%</code> → conditional formatting: green if Status = "Ahead", blue if "On Track", gray if "Not Started"</li>
+              <li>Show data labels on Actual bars</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>3.4 Thailand geo map</h3>
+        <div className="step">
+          <div className="n">11</div>
+          <div className="body">
+            <p><b>Insert → Google Maps → Bubble map</b>. Data <code>LOOKER_Location</code>.</p>
+            <ul>
+              <li>Location: <code>LatLng</code> (the calculated Lat/Lng field from step 3)</li>
+              <li>Size metric: <code>Pct_Actual_%</code></li>
+              <li>Color dimension: <code>Status</code> with manual palette — Ahead <code>#2E9558</code>, On Track <code>#1E6BC9</code>, In Progress <code>#E6A209</code>, Not Started <code>#94A3B8</code></li>
+              <li>Tooltip: show <code>Company_Name_EN</code>, <code>Code</code>, <code>Pct_Actual_%</code>, <code>Area</code></li>
+              <li>Map style: <i>Silver</i> · zoom centered on Eastern Thailand</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>3.5 Group status table</h3>
+        <div className="step">
+          <div className="n">12</div>
+          <div className="body">
+            <p><b>Insert → Table</b>. Data <code>LOOKER_Group_Progress</code>.</p>
+            <ul>
+              <li>Dimensions: <code>Group</code>, <code>Start_Date</code>, <code>Finish_Date</code>, <code>Status</code></li>
+              <li>Metrics: <code>Duration_Days</code>, <code>Pct_Plan_%</code>, <code>Pct_Actual_%</code>, <code>Variance_%</code></li>
+              <li>Add a bar-in-cell on <code>Pct_Actual_%</code> with max 100, color <code>#2E9558</code></li>
+              <li>Status column → conditional formatting per palette above</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>4 · Build Page 2 — Groups &amp; Pipelines</h2>
+
+        <h3>4.1 Filter controls (top bar)</h3>
+        <div className="step">
+          <div className="n">13</div>
+          <div className="body">
+            <p><b>Insert → Control → Drop-down list</b>. Add three controls bound to <code>LOOKER_Pipeline_Detail</code>:</p>
+            <ul>
+              <li>Group filter: dimension <code>Group</code></li>
+              <li>Status filter: dimension <code>Status</code></li>
+              <li>Region filter: dimension <code>Region</code> (use <code>LOOKER_Location.Area</code> as a blended field if needed)</li>
+            </ul>
+            <small>In each control's properties, set "Apply to" → all charts on this page that share the field.</small>
+          </div>
+        </div>
+
+        <h3>4.2 Workflow phase completion (stacked bar)</h3>
+        <div className="step">
+          <div className="n">14</div>
+          <div className="body">
+            <p><b>Insert → Stacked column chart</b>, 100%-stacked. You'll need a helper data source — create a <i>blended data</i> or a calculated "unpivot" by adding 6 calculated fields in <code>LOOKER_Pipeline_Detail</code> like:</p>
+            <p><code>Permit_Done = CASE WHEN Permit_Verify = "Done" THEN 1 ELSE 0 END</code></p>
+            <p>Repeat for each phase × each state. Then plot the 6 phases as the X-dimension and sums of Done / In Progress / Not Started as stacked metrics. Color: <code>#2E9558</code> / <code>#E6A209</code> / <code>#F2F4F7</code>.</p>
+          </div>
+        </div>
+
+        <h3>4.3 Regional distribution (horizontal bars)</h3>
+        <div className="step">
+          <div className="n">15</div>
+          <div className="body">
+            <p><b>Insert → Bar chart</b>. Data <code>LOOKER_Location</code>.</p>
+            <ul>
+              <li>Dimension: <code>Area</code></li>
+              <li>Breakdown: <code>Status</code></li>
+              <li>Metric: <code>Record Count</code></li>
+              <li>Style: stacked, sort by count desc</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>4.4 Pipeline detail table</h3>
+        <div className="step">
+          <div className="n">16</div>
+          <div className="body">
+            <p><b>Insert → Table with images</b>. Data <code>LOOKER_Pipeline_Detail</code>.</p>
+            <ul>
+              <li>Dimensions: <code>No</code>, <code>Group</code>, <code>Tag</code>, <code>Company</code>, <code>Region</code>, <code>RC_Code</code>, <code>Permit_Verify</code>, <code>Drawing</code>, <code>Shoring_Calc</code>, <code>Construction</code>, <code>Reinstatement</code>, <code>Report</code></li>
+              <li>Metrics: <code>Pct_Plan_%</code>, <code>Pct_Actual_%</code></li>
+              <li>For each of the 6 phase columns: enable conditional formatting → background color: <code>Done</code> = green, <code>In Progress</code> = amber, <code>Not Started</code> = light gray. Hide cell text to mimic the chip style.</li>
+              <li>Enable row pagination 25/page · sticky header</li>
+            </ul>
+          </div>
+        </div>
+
+        <h2>5 · Build Page 3 — Schedule</h2>
+
+        <h3>5.1 Gantt chart</h3>
+        <div className="step">
+          <div className="n">17</div>
+          <div className="body">
+            <p>Looker Studio doesn't ship a native Gantt. Two options:</p>
+            <ul>
+              <li><b>Community visualization:</b> install the official <i>Gantt Chart</i> community viz (Resources → Manage added community visualizations). Map Task = <code>Group</code>, Start = <code>Start_Date</code>, End = <code>Finish_Date</code>, % complete = <code>Pct_Actual_%</code>.</li>
+              <li><b>Native fallback:</b> use a stacked horizontal bar chart with two metrics: <code>Days_Before_Start</code> (transparent) and <code>Duration_Days</code> (colored by Status). Compute <code>Days_Before_Start = DATE_DIFF(Start_Date, MIN(Start_Date))</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>5.2 Big S-Curve & recent weeks table</h3>
+        <div className="step">
+          <div className="n">18</div>
+          <div className="body">
+            <p>Re-use the time series from step 9 at full canvas width (~1200px). Beside it, add a <b>Table</b> on <code>LOOKER_SCurve</code> filtered to <code>Week BETWEEN 14 AND 25</code> with columns <code>Week, Plan_Cumulative_%, Actual_Cumulative_%</code> and a calculated <code>Variance = Actual_Cumulative_% - Plan_Cumulative_%</code>.</p>
+          </div>
+        </div>
+
+        <h2>6 · Calculated fields cheat-sheet</h2>
+        <table className="tableish">
+          <thead><tr><th>Where</th><th>Field</th><th>Formula</th></tr></thead>
+          <tbody>
+            <tr><td className="mono">LOOKER_Location</td><td className="mono">LatLng</td><td className="mono">CONCAT(Latitude, ",", Longitude)</td></tr>
+            <tr><td className="mono">LOOKER_SCurve</td><td className="mono">Variance</td><td className="mono">Actual_Cumulative_% - Plan_Cumulative_%</td></tr>
+            <tr><td className="mono">LOOKER_Group_Progress</td><td className="mono">Status_Color</td><td className="mono">CASE Status WHEN "Ahead" THEN "#2E9558" WHEN "On Track" THEN "#1E6BC9" WHEN "Not Started" THEN "#94A3B8" ELSE "#C8102E" END</td></tr>
+            <tr><td className="mono">LOOKER_Pipeline_Detail</td><td className="mono">Phase_Done_Count</td><td className="mono">(CASE Permit_Verify WHEN "Done" THEN 1 ELSE 0 END) + (CASE Drawing WHEN "Done" THEN 1 ELSE 0 END) + (CASE Shoring_Calc WHEN "Done" THEN 1 ELSE 0 END) + (CASE Construction WHEN "Done" THEN 1 ELSE 0 END) + (CASE Reinstatement WHEN "Done" THEN 1 ELSE 0 END) + (CASE Report WHEN "Done" THEN 1 ELSE 0 END)</td></tr>
+            <tr><td className="mono">LOOKER_KPI_Summary</td><td className="mono">Pct_Complete</td><td className="mono">Overall_Actual_% / 100</td></tr>
+          </tbody>
+        </table>
+
+        <h2>7 · Refresh & access</h2>
+        <ol>
+          <li>Looker Studio caches Google Sheets for 15 minutes by default. To force refresh: <code>File → Refresh data</code>, or set sources to <i>Data freshness: 1 hour</i>.</li>
+          <li>Share with C-Level: <code>Share → People</code> → add their PTTGCgroup emails as viewers; OR generate a public link if approved.</li>
+          <li>Schedule weekly PDF email: <code>Schedule delivery</code> → Mondays 09:00, PDF, to project distribution list.</li>
+          <li>Embed in SharePoint: <code>File → Embed report</code> → copy the iframe code into your SharePoint web part.</li>
+        </ol>
+
+        <div className="callout">
+          <b>Tip:</b> Once your report works on this baseline, point the data sources to a "live" Google Sheet that your team updates weekly (or pipe the LOOKER_* sheets into BigQuery for a fully automated refresh). Every chart will update without further changes.
+        </div>
+
+        <h2>8 · Color &amp; type tokens</h2>
+        <table className="tableish">
+          <thead><tr><th>Token</th><th>Hex</th><th>Use</th></tr></thead>
+          <tbody>
+            <tr><td>Primary Navy</td><td className="mono">#0E2E5C</td><td>Headers, plan-line, group badges</td></tr>
+            <tr><td>Accent Orange</td><td className="mono">#E87722</td><td>Actual-line, "today" marker, highlights</td></tr>
+            <tr><td>Status Ahead</td><td className="mono">#2E9558</td><td>Ahead / Done</td></tr>
+            <tr><td>Status On Track</td><td className="mono">#1E6BC9</td><td>On Track</td></tr>
+            <tr><td>Status Warn</td><td className="mono">#E6A209</td><td>In Progress / At Risk</td></tr>
+            <tr><td>Status Delay</td><td className="mono">#C8102E</td><td>Delayed</td></tr>
+            <tr><td>Status Idle</td><td className="mono">#94A3B8</td><td>Not Started</td></tr>
+            <tr><td>Page background</td><td className="mono">#F4F5F7</td><td>Canvas</td></tr>
+            <tr><td>Card border</td><td className="mono">#E3E6EB</td><td>1px solid, radius 6</td></tr>
+          </tbody>
+        </table>
+        <p style={{marginTop:6}}>Font stack: <code>IBM Plex Sans</code> for UI text, <code>IBM Plex Mono</code> for numbers and codes. Free on Google Fonts — install at <code>fonts.google.com</code> and add to Looker theme.</p>
+
+        <h2>9 · Estimated build time</h2>
+        <ul>
+          <li>Data source setup &amp; calculated fields: <b>30 min</b></li>
+          <li>Page 1 (Executive Overview): <b>1.5 hours</b></li>
+          <li>Page 2 (Groups &amp; Pipelines): <b>1.5 hours</b> (most time on conditional formatting)</li>
+          <li>Page 3 (Schedule): <b>1 hour</b> (Gantt community viz adds ~30 min)</li>
+          <li>Polish, theme, share settings: <b>30 min</b></li>
+        </ul>
+        <p style={{textAlign:"right", marginTop:24, fontSize:11, color:"var(--ink-3)"}}>— Prepared for GCME · Aging Pipeline Phase 2 Integrity Assessment</p>
+      </div>
+    </div>
+  );
+}
+
+window.PageManual = PageManual;
